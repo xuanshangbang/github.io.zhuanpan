@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>幸运转盘游戏</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles/style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f8ffae 0%, #43c6ac 100%);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #43c6ac;
+            color: #fff;
+            padding: 16px 0;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.1);
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+        }
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+        nav ul li a:hover {
+            color: #f8ffae;
+        }
+        main {
+            max-width: 900px;
+            margin: 32px auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(67,198,172,0.15);
+            padding: 32px;
+        }
+        .section {
+            margin-bottom: 48px;
+        }
+        h2 {
+            color: #43c6ac;
+            margin-bottom: 24px;
+            font-size: 1.7rem;
+            text-align: center;
+        }
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+        #wheelCanvas {
+            border-radius: 50%;
+            box-shadow: 0 4px 24px rgba(67,198,172,0.25);
+            background: #fff;
+        }
+        #spinBtn {
+            background: linear-gradient(90deg, #43c6ac 0%, #f8ffae 100%);
+            color: #333;
+            border: none;
+            border-radius: 24px;
+            padding: 12px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.15);
+            transition: background 0.2s;
+        }
+        #spinBtn:hover {
+            background: linear-gradient(90deg, #f8ffae 0%, #43c6ac 100%);
+        }
+        #wheelResult {
+            margin-top: 16px;
+            font-size: 1.2rem;
+            color: #e67e22;
+            text-align: center;
+        }
+        .invite-box {
+            background: #f8ffae;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.08);
+            text-align: center;
+        }
+        .invite-box input, .invite-box button {
+            margin: 8px 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #43c6ac;
+            font-size: 1rem;
+        }
+        .invite-box button {
+            background: #43c6ac;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .invite-box button:hover {
+            background: #34a69a;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 320px;
+            margin: 0 auto;
+            background: #f8ffae;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.08);
+        }
+        form label {
+            font-weight: bold;
+            color: #43c6ac;
+        }
+        form input {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #43c6ac;
+            font-size: 1rem;
+        }
+        form button {
+            background: #43c6ac;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        form button:hover {
+            background: #34a69a;
+        }
+        #loginMsg, #registerMsg, #inviteStatus {
+            margin-top: 8px;
+            color: #e74c3c;
+            text-align: center;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: rgba(67,198,172,0.15);
+        }
+        .modal-content {
+            background: #fff;
+            margin: 10% auto;
+            padding: 32px;
+            border-radius: 16px;
+            width: 320px;
+            box-shadow: 0 4px 24px rgba(67,198,172,0.25);
+            text-align: center;
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            right: 16px;
+            top: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #43c6ac;
+        }
+        footer {
+            background: #43c6ac;
+            color: #fff;
+            text-align: center;
+            padding: 16px 0;
+            margin-top: 32px;
+            border-radius: 0 0 16px 16px;
+        }
+        .user-info, .balance-box, .record-box, .recharge-box, .withdraw-box, .exchange-box {
+            background: #f8ffae;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.08);
+            margin-bottom: 24px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .user-info input {
+            margin: 8px 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #43c6ac;
+            font-size: 1rem;
+            width: 100%;
+        }
+        .user-info button {
+            background: #43c6ac;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+        .user-info button:hover {
+            background: #34a69a;
+        }
+        .balance {
+            font-size: 1.2rem;
+            color: #43c6ac;
+            font-weight: bold;
+        }
+        .record-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .record-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #43c6ac;
+            color: #333;
+        }
+        .recharge-box button, .withdraw-box button, .exchange-box button {
+            background: #43c6ac;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .recharge-box button:hover, .withdraw-box button:hover, .exchange-box button:hover {
+            background: #34a69a;
+        }
+        .withdraw-box input, .exchange-box input {
+            margin: 8px 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #43c6ac;
+            font-size: 1rem;
+            width: 100%;
+        }
+        .withdraw-msg, .exchange-msg {
+            color: #e74c3c;
+            margin-top: 8px;
+            text-align: center;
+        }
+        .rank-section {
+            background: #f8ffae;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.08);
+            margin-bottom: 32px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .rank-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        .rank-table th, .rank-table td {
+            border: 1px solid #43c6ac;
+            padding: 8px;
+            text-align: center;
+        }
+        .rank-table th {
+            background: #43c6ac;
+            color: #fff;
+        }
+        .rank-table tr:nth-child(even) {
+            background: #f7f7f7;
+        }
+        .rank-tip {
+            color: #e67e22;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .leader-tip {
+            color: #e74c3c;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        .leader-btn {
+            background: #e67e22;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .leader-btn:hover {
+            background: #43c6ac;
+        }
+        /* 宝箱样式 */
+        .box-section {
+            background: #f8ffae;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.08);
+            margin-bottom: 32px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: center;
+        }
+        .box-list {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 16px;
+        }
+        .box-item {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(67,198,172,0.08);
+            padding: 16px;
+            width: 150px;
+            text-align: center;
+            position: relative;
+        }
+        .box-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .box-count {
+            font-size: 1.1rem;
+            color: #43c6ac;
+            margin-bottom: 8px;
+        }
+        .box-timer {
+            font-size: 0.95rem;
+            color: #e67e22;
+            margin-bottom: 8px;
+        }
+        .box-open-btn {
+            background: #43c6ac;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .box-open-btn:disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+        .box-record {
+            font-size: 0.95rem;
+            color: #e74c3c;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header>
+        <nav>
+            <div class="logo">幸运转盘</div>
+            <ul>
+                <li><a href="#wheel">转盘</a></li>
+                <li><a href="#invite">邀请奖励</a></li>
+                <li><a href="#balance">账户</a></li>
+                <li><a href="#record">奖品记录</a></li>
+                <li><a href="#recharge">充值</a></li>
+                <li><a href="#withdraw">提现</a></li>
+                <li><a href="#exchange">积分兑换</a></li>
+                <li><a href="#rank">推广排行榜</a></li>
+                <li><a href="#box">宝箱</a></li>
+                <li><a href="#login">登录</a></li>
+                <li><a href="#register">注册</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 推广排行榜区 -->
+    <section id="rank" class="section rank-section">
+        <h2>推广排行榜（前10名瓜分100元）</h2>
+        <div class="rank-tip">
+            每人推广满10人可参与瓜分奖金，奖金由高到低分配，第一名最多，依次递减。<br>
+            <span style="color:#e74c3c;">如需申请团长请联系客服微信：19101343995</span>
+        </div>
+        <table class="rank-table" id="rankTable">
+            <thead>
+                <tr>
+                    <th>排名</th>
+                    <th>手机号</th>
+                    <th>推广人数</th>
+                    <th>奖励资格</th>
+                    <th>预计奖金</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 排行榜数据填充 -->
+            </tbody>
+        </table>
+        <div class="leader-tip">
+            团长可获得1级下级抽奖奖金的10%，2级下级抽奖奖金的5%。<br>
+            <button class="leader-btn" onclick="showModal('请添加微信19101343995申请团长，团长享受下级抽奖收益分成。')">申请团长</button>
+        </div>
+    </section>
+
+    <!-- 宝箱区 -->
+    <section id="box" class="section box-section">
+        <h2>宝箱中心</h2>
+        <div>
+            玩5次得银宝箱（随机开出100~2000积分）<br>
+            玩20次得金宝箱（随机开出20~4000积分）<br>
+            玩50次得钻石宝箱（随机开出10~20元）<br>
+            宝箱获得后24小时才可开启，倒计时结束可点击开启
+        </div>
+        <div class="box-list">
+            <div class="box-item" id="silverBox">
+                <div class="box-title">银宝箱</div>
+                <div class="box-count">数量：<span id="silverBoxCount">0</span></div>
+                <div class="box-timer" id="silverBoxTimer"></div>
+                <button class="box-open-btn" id="silverBoxOpenBtn" disabled>开启银宝箱</button>
+                <div class="box-record" id="silverBoxRecord"></div>
+            </div>
+            <div class="box-item" id="goldBox">
+                <div class="box-title">金宝箱</div>
+                <div class="box-count">数量：<span id="goldBoxCount">0</span></div>
+                <div class="box-timer" id="goldBoxTimer"></div>
+                <button class="box-open-btn" id="goldBoxOpenBtn" disabled>开启金宝箱</button>
+                <div class="box-record" id="goldBoxRecord"></div>
+            </div>
+            <div class="box-item" id="diamondBox">
+                <div class="box-title">钻石宝箱</div>
+                <div class="box-count">数量：<span id="diamondBoxCount">0</span></div>
+                <div class="box-timer" id="diamondBoxTimer"></div>
+                <button class="box-open-btn" id="diamondBoxOpenBtn" disabled>开启钻石宝箱</button>
+                <div class="box-record" id="diamondBoxRecord"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主内容区 -->
+    <main>
+        <!-- 用户信息绑定区 -->
+        <section id="balance" class="section">
+            <h2>账户信息</h2>
+            <div class="user-info">
+                <label>手机号：</label>
+                <span id="userPhone"></span>
+                <label>姓名：</label>
+                <input type="text" id="userName" placeholder="请输入姓名">
+                <label>身份证号：</label>
+                <input type="text" id="userIdCard" placeholder="请输入身份证号">
+                <label>微信号：</label>
+                <input type="text" id="userWeChat" placeholder="请输入微信号">
+                <button id="bindInfoBtn">绑定/修改信息</button>
+                <div id="bindInfoMsg"></div>
+            </div>
+            <div class="balance-box">
+                <span class="balance">可用余额：<span id="userBalance">0</span> 元</span>
+                <br>
+                <span>抽奖次数：<span id="userDrawTimes">0</span> 次</span>
+                <br>
+                <span>邀请奖励次数：<span id="userInviteDrawTimes">0</span> 次</span>
+                <br>
+                <span>积分：<span id="userPoints">0</span></span>
+            </div>
+        </section>
+
+        <!-- 转盘游戏区 -->
+        <section id="wheel" class="section">
+            <h2>幸运转盘</h2>
+            <div class="wheel-container">
+                <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                <button id="spinBtn">点击抽奖（3元/次或用邀请奖励次数）</button>
+            </div>
+            <div id="wheelResult"></div>
+        </section>
+
+        <!-- 邀请奖励区 -->
+        <section id="invite" class="section">
+            <h2>邀请奖励</h2>
+            <div class="invite-box">
+                <p>您的邀请码：<span id="myInviteCode">ABC123</span></p>
+                <button id="copyInviteBtn">复制邀请码</button>
+                <p>邀请好友注册并抽奖2次，您可获得1次邀请奖励抽奖机会！</p>
+                <input type="text" id="inputInviteCode" placeholder="输入好友邀请码">
+                <button id="submitInviteBtn">提交邀请码</button>
+                <div id="inviteStatus"></div>
+            </div>
+        </section>
+
+        <!-- 奖品记录区 -->
+        <section id="record" class="section">
+            <h2>奖品记录</h2>
+            <div class="record-box">
+                <ul class="record-list" id="recordList"></ul>
+            </div>
+        </section>
+
+        <!-- 充值区 -->
+        <section id="recharge" class="section">
+            <h2>充值</h2>
+            <div class="recharge-box">
+                <p>充值请联系微信：<span style="color:#e74c3c;font-weight:bold;">19101343995</span></p>
+                <button onclick="showModal('请添加微信19101343995进行充值，充值后请刷新页面。')">联系客服充值</button>
+            </div>
+        </section>
+
+        <!-- 提现区 -->
+        <section id="withdraw" class="section">
+            <h2>提现</h2>
+            <div class="withdraw-box">
+                <label for="withdrawAmount">提现金额（元）：</label>
+                <input type="number" id="withdrawAmount" min="1" placeholder="请输入提现金额">
+                <button id="withdrawBtn">申请提现（收取5%手续费）</button>
+                <div class="withdraw-msg" id="withdrawMsg"></div>
+            </div>
+        </section>
+
+        <!-- 积分兑换区 -->
+        <section id="exchange" class="section">
+            <h2>积分兑换</h2>
+            <div class="exchange-box">
+                <p>1000积分可兑换1元现金，5000积分可兑换6元现金，50000积分可兑换白酒一瓶。</p>
+                <label for="exchangeType">兑换类型：</label>
+                <select id="exchangeType">
+                    <option value="1000">1000积分兑换1元</option>
+                    <option value="5000">5000积分兑换6元</option>
+                    <option value="50000">50000积分兑换白酒一瓶</option>
+                </select>
+                <button id="exchangeBtn">兑换</button>
+                <div class="exchange-msg" id="exchangeMsg"></div>
+            </div>
+        </section>
+
+        <!-- 登录区 -->
+        <section id="login" class="section">
+            <h2>用户登录</h2>
+            <form id="loginForm">
+                <label for="loginPhone">手机号：</label>
+                <input type="text" id="loginPhone" pattern="^1[3-9]\d{9}$" required placeholder="请输入手机号">
+                <label for="loginPassword">密码：</label>
+                <input type="password" id="loginPassword" required placeholder="请输入密码">
+                <button type="submit">登录</button>
+            </form>
+            <div id="loginMsg"></div>
+        </section>
+
+        <!-- 注册区 -->
+        <section id="register" class="section">
+            <h2>用户注册</h2>
+            <form id="registerForm">
+                <label for="registerPhone">手机号：</label>
+                <input type="text" id="registerPhone" pattern="^1[3-9]\d{9}$" required placeholder="请输入手机号">
+                <label for="registerPassword">密码：</label>
+                <input type="password" id="registerPassword" required placeholder="请输入密码">
+                <label for="registerInvite">邀请码（可选）：</label>
+                <input type="text" id="registerInvite" placeholder="请输入邀请码">
+                <button type="submit">注册</button>
+            </form>
+            <div id="registerMsg"></div>
+        </section>
+    </main>
+
+    <!-- 弹窗模态框 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span id="closeModal" class="close">&times;</span>
+            <p id="modalText"></p>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>© 2025 幸运转盘游戏 | 联系我们：support@wheelgame.com</p>
+    </footer>
+
+    <script>
+    // 用户数据结构
+    function getUsers() {
+        let users = JSON.parse(localStorage.getItem('users') || '{}');
+        let adminUsers = JSON.parse(localStorage.getItem('adminUsers') || '{}');
+        return Object.assign({}, users, adminUsers);
+    }
+    function saveUsers(users) {
+        localStorage.setItem('users', JSON.stringify(users));
+    }
+    function getAdminUsers() {
+        return JSON.parse(localStorage.getItem('adminUsers') || '{}');
+    }
+    function saveAdminUsers(users) {
+        localStorage.setItem('adminUsers', JSON.stringify(users));
+    }
+    function getCurrentUserPhone() {
+        return localStorage.getItem('currentUser');
+    }
+    function getCurrentUser() {
+        const phone = getCurrentUserPhone();
+        if (!phone) return null;
+        const users = getUsers();
+        return users[phone] || null;
+    }
+    function saveCurrentUser(user) {
+        const phone = getCurrentUserPhone();
+        if (!phone) return;
+        let users = getUsers();
+        users[phone] = user;
+        saveUsers(users);
+        // 同步到后台
+        let adminUsers = getAdminUsers();
+        adminUsers[phone] = user;
+        saveAdminUsers(adminUsers);
+    }
+
+    // 宝箱数据结构
+    function getBoxData() {
+        return JSON.parse(localStorage.getItem('boxData') || '{}');
+    }
+    function saveBoxData(data) {
+        localStorage.setItem('boxData', JSON.stringify(data));
+    }
+
+    // 推广关系数据结构
+    function getPromoteData() {
+        return JSON.parse(localStorage.getItem('promoteData') || '{}');
+    }
+    function savePromoteData(data) {
+        localStorage.setItem('promoteData', JSON.stringify(data));
+    }
+    // 团长数据结构
+    function getLeaders() {
+        return JSON.parse(localStorage.getItem('leaders') || '{}');
+    }
+    function saveLeaders(data) {
+        localStorage.setItem('leaders', JSON.stringify(data));
+    }
+
+    // 注册
+    document.getElementById('registerForm').onsubmit = function(e) {
+        e.preventDefault();
+        const phone = document.getElementById('registerPhone').value.trim();
+        const password = document.getElementById('registerPassword').value;
+        const invite = document.getElementById('registerInvite').value.trim();
+        const msg = document.getElementById('registerMsg');
+        const phoneReg = /^1[3-9]\d{9}$/;
+        if (!phoneReg.test(phone)) {
+            msg.textContent = '请输入有效的手机号';
+            return;
+        }
+        let users = getUsers();
+        if (users[phone]) {
+            msg.textContent = '该手机号已注册，请直接登录';
+            return;
+        }
+        const myInviteCode = 'INV' + phone.slice(-6);
+        const userObj = {
+            password,
+            invite,
+            myInviteCode,
+            balance: 0,
+            drawTimes: 0,
+            inviteDrawTimes: 0,
+            inviteCount: 0,
+            name: '',
+            idCard: '',
+            wechat: '',
+            record: [],
+            points: 0
+        };
+        users[phone] = userObj;
+        saveUsers(users);
+        // 同步到后台
+        let adminUsers = getAdminUsers();
+        adminUsers[phone] = userObj;
+        saveAdminUsers(adminUsers);
+
+        // 推广关系登记
+        let promoteData = getPromoteData();
+        promoteData[phone] = { inviter: '', children: [] };
+        if (invite) {
+            // 查找邀请人手机号
+            let inviterPhone = '';
+            for (let p in users) {
+                if (users[p].myInviteCode === invite) {
+                    inviterPhone = p;
+                    break;
+                }
+            }
+            if (inviterPhone) {
+                promoteData[phone].inviter = inviterPhone;
+                promoteData[inviterPhone] = promoteData[inviterPhone] || { inviter: '', children: [] };
+                promoteData[inviterPhone].children.push(phone);
+            }
+        }
+        savePromoteData(promoteData);
+
+        // 初始化宝箱数据
+        let boxData = getBoxData();
+        boxData[phone] = {
+            silver: [],
+            gold: [],
+            diamond: []
+        };
+        saveBoxData(boxData);
+
+        msg.textContent = '注册成功，请登录！您的邀请码为：' + myInviteCode;
+        this.reset();
+        renderRankTable(); // 注册后刷新排行榜
+        renderBoxSection();
+    };
+
+    // 登录
+    document.getElementById('loginForm').onsubmit = function(e) {
+        e.preventDefault();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const msg = document.getElementById('loginMsg');
+        let users = getUsers();
+        if (!users[phone]) {
+            msg.textContent = '手机号未注册，请先注册或联系管理员登记';
+            return;
+        }
+        if (users[phone].password !== password) {
+            msg.textContent = '密码错误';
+            return;
+        }
+        msg.textContent = '登录成功！';
+        localStorage.setItem('currentUser', phone);
+        updateUserInfo();
+        renderBoxSection();
+        drawWheel(); // 登录后绘制转盘
+        this.reset();
+    };
+
+    // 用户信息绑定（身份证必填且校验）
+    document.getElementById('bindInfoBtn').onclick = function() {
+        const user = getCurrentUser();
+        if (!user) {
+            document.getElementById('bindInfoMsg').textContent = '请先登录';
+            return;
+        }
+        const name = document.getElementById('userName').value.trim();
+        const idCard = document.getElementById('userIdCard').value.trim();
+        const wechat = document.getElementById('userWeChat').value.trim();
+        const idCardReg = /^\d{15}$|^\d{17}[\dXx]$/;
+        if (!name || !idCard || !wechat) {
+            document.getElementById('bindInfoMsg').textContent = '姓名、身份证、微信号均为必填';
+            return;
+        }
+        if (!idCardReg.test(idCard)) {
+            document.getElementById('bindInfoMsg').textContent = '请输入有效的身份证号';
+            return;
+        }
+        user.name = name;
+        user.idCard = idCard;
+        user.wechat = wechat;
+        saveCurrentUser(user);
+        document.getElementById('bindInfoMsg').textContent = '绑定成功！';
+        updateUserInfo();
+        // 后端同步身份证
+        let adminUsers = getAdminUsers();
+        adminUsers[getCurrentUserPhone()] = user;
+        saveAdminUsers(adminUsers);
+        drawWheel(); // 绑定后重新绘制转盘
+    };
+
+    // 更新用户信息显示
+    function updateUserInfo() {
+        const user = getCurrentUser();
+        if (!user) {
+            document.getElementById('userPhone').textContent = '';
+            document.getElementById('userName').value = '';
+            document.getElementById('userIdCard').value = '';
+            document.getElementById('userWeChat').value = '';
+            document.getElementById('userBalance').textContent = '0';
+            document.getElementById('userDrawTimes').textContent = '0';
+            document.getElementById('userInviteDrawTimes').textContent = '0';
+            document.getElementById('userPoints').textContent = '0';
+            document.getElementById('myInviteCode').textContent = '未登录';
+            updateRecordList([]);
+            return;
+        }
+        document.getElementById('userPhone').textContent = getCurrentUserPhone();
+        document.getElementById('userName').value = user.name || '';
+        document.getElementById('userIdCard').value = user.idCard || '';
+        document.getElementById('userWeChat').value = user.wechat || '';
+        document.getElementById('userBalance').textContent = user.balance || 0;
+        document.getElementById('userDrawTimes').textContent = user.drawTimes || 0;
+        document.getElementById('userInviteDrawTimes').textContent = user.inviteDrawTimes || 0;
+        document.getElementById('userPoints').textContent = user.points || 0;
+        document.getElementById('myInviteCode').textContent = user.myInviteCode || '';
+        updateRecordList(user.record || []);
+    }
+
+    // 奖品记录
+    function updateRecordList(records) {
+        const list = document.getElementById('recordList');
+        list.innerHTML = '';
+        if (!records || records.length === 0) {
+            list.innerHTML = '<li>暂无奖品记录</li>';
+            return;
+        }
+        records.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            list.appendChild(li);
+        });
+    }
+
+    // 新奖品及概率
+    const prizes = [
+        { text: "1元", color: "#f8ffae", type: "money", value: 1, probability: 0.3 },
+        { text: "2元", color: "#43c6ac", type: "money", value: 2, probability: 0.10 },
+        { text: "4元", color: "#e67e22", type: "money", value: 4, probability: 0.05 },
+        { text: "8元", color: "#b2f7ef", type: "money", value: 8, probability: 0.005 },
+        { text: "谢谢参与", color: "#e74c3c", type: "none", value: 0, probability: 0.5 },
+        { text: "100积分", color: "#f7cac9", type: "points", value: 100, probability: 0.025 },
+        { text: "500积分", color: "#34a69a", type: "points", value: 500, probability: 0.015 },
+        { text: "10000积分", color: "#f6e2b3", type: "points", value: 10000, probability: 0.005 }
+    ];
+
+    // 转盘绘制相关
+    let startAngle = 0;
+    let spinning = false;
+
+    function drawWheel() {
+        const canvas = document.getElementById('wheelCanvas');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const centerX = w / 2;
+        const centerY = h / 2;
+        const radius = w / 2 - 10;
+        const anglePerPrize = 2 * Math.PI / prizes.length;
+
+        // 绘制扇形
+        for (let i = 0; i < prizes.length; i++) {
+            let angle = startAngle + i * anglePerPrize;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, angle, angle + anglePerPrize, false);
+            ctx.closePath();
+            ctx.fillStyle = prizes[i].color;
+            ctx.fill();
+        }
+
+        // 绘制文字
+        for (let i = 0; i < prizes.length; i++) {
+            let angle = startAngle + i * anglePerPrize;
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(angle + anglePerPrize / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#333";
+            ctx.font = "bold 16px Arial";
+            ctx.fillText(prizes[i].text, radius - 20, 8);
+            ctx.restore();
+        }
+
+        // 绘制指针
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.beginPath();
+        ctx.moveTo(0, -radius + 10);
+        ctx.lineTo(-15, -radius + 35);
+        ctx.lineTo(15, -radius + 35);
+        ctx.closePath();
+        ctx.fillStyle = "#e74c3c";
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // 概率抽奖
+    function getPrizeIndexByProbability() {
+        let rand = Math.random();
+        let sum = 0;
+        for (let i = 0; i < prizes.length; i++) {
+            sum += prizes[i].probability;
+            if (rand < sum) return i;
+        }
+        return prizes.length - 1;
+    }
+
+    // 宝箱相关
+    function renderBoxSection() {
+        const user = getCurrentUser();
+        if (!user) {
+            document.getElementById('silverBoxCount').textContent = '0';
+            document.getElementById('goldBoxCount').textContent = '0';
+            document.getElementById('diamondBoxCount').textContent = '0';
+            document.getElementById('silverBoxTimer').textContent = '';
+            document.getElementById('goldBoxTimer').textContent = '';
+            document.getElementById('diamondBoxTimer').textContent = '';
+            document.getElementById('silverBoxOpenBtn').disabled = true;
+            document.getElementById('goldBoxOpenBtn').disabled = true;
+            document.getElementById('diamondBoxOpenBtn').disabled = true;
+            document.getElementById('silverBoxRecord').textContent = '';
+            document.getElementById('goldBoxRecord').textContent = '';
+            document.getElementById('diamondBoxRecord').textContent = '';
+            return;
+        }
+        let boxData = getBoxData();
+        let phone = getCurrentUserPhone();
+        let userBoxes = boxData[phone] || { silver: [], gold: [], diamond: [] };
+
+        // 银宝箱
+        let silverBoxes = userBoxes.silver || [];
+        let silverCount = silverBoxes.length;
+        document.getElementById('silverBoxCount').textContent = silverCount;
+        let silverBox = silverBoxes.find(b => !b.opened);
+        if (silverBox) {
+            let left = Math.max(0, 24 * 3600 * 1000 - (Date.now() - silverBox.time));
+            if (left <= 0) {
+                document.getElementById('silverBoxTimer').textContent = '可开启';
+                document.getElementById('silverBoxOpenBtn').disabled = false;
+            } else {
+                document.getElementById('silverBoxTimer').textContent = '剩余：' + formatTime(left);
+                document.getElementById('silverBoxOpenBtn').disabled = true;
+            }
+        } else {
+            document.getElementById('silverBoxTimer').textContent = '';
+            document.getElementById('silverBoxOpenBtn').disabled = true;
+        }
+        document.getElementById('silverBoxRecord').textContent = silverBoxes.filter(b => b.opened).map(b => b.result).join('；');
+
+        // 金宝箱
+        let goldBoxes = userBoxes.gold || [];
+        let goldCount = goldBoxes.length;
+        document.getElementById('goldBoxCount').textContent = goldCount;
+        let goldBox = goldBoxes.find(b => !b.opened);
+        if (goldBox) {
+            let left = Math.max(0, 24 * 3600 * 1000 - (Date.now() - goldBox.time));
+            if (left <= 0) {
+                document.getElementById('goldBoxTimer').textContent = '可开启';
+                document.getElementById('goldBoxOpenBtn').disabled = false;
+            } else {
+                document.getElementById('goldBoxTimer').textContent = '剩余：' + formatTime(left);
+                document.getElementById('goldBoxOpenBtn').disabled = true;
+            }
+        } else {
+            document.getElementById('goldBoxTimer').textContent = '';
+            document.getElementById('goldBoxOpenBtn').disabled = true;
+        }
+        document.getElementById('goldBoxRecord').textContent = goldBoxes.filter(b => b.opened).map(b => b.result).join('；');
+
+        // 钻石宝箱
+        let diamondBoxes = userBoxes.diamond || [];
+        let diamondCount = diamondBoxes.length;
+        document.getElementById('diamondBoxCount').textContent = diamondCount;
+        let diamondBox = diamondBoxes.find(b => !b.opened);
+        if (diamondBox) {
+            let left = Math.max(0, 24 * 3600 * 1000 - (Date.now() - diamondBox.time));
+            if (left <= 0) {
+                document.getElementById('diamondBoxTimer').textContent = '可开启';
+                document.getElementById('diamondBoxOpenBtn').disabled = false;
+            } else {
+                document.getElementById('diamondBoxTimer').textContent = '剩余：' + formatTime(left);
+                document.getElementById('diamondBoxOpenBtn').disabled = true;
+            }
+        } else {
+            document.getElementById('diamondBoxTimer').textContent = '';
+            document.getElementById('diamondBoxOpenBtn').disabled = true;
+        }
+        document.getElementById('diamondBoxRecord').textContent = diamondBoxes.filter(b => b.opened).map(b => b.result).join('；');
+    }
+
+    function formatTime(ms) {
+        let sec = Math.floor(ms / 1000);
+        let h = Math.floor(sec / 3600);
+        let m = Math.floor((sec % 3600) / 60);
+        let s = sec % 60;
+        return `${h}小时${m}分${s}秒`;
+    }
+
+    // 宝箱开启事件
+    document.getElementById('silverBoxOpenBtn').onclick = function() {
+        const user = getCurrentUser();
+        let boxData = getBoxData();
+        let phone = getCurrentUserPhone();
+        let userBoxes = boxData[phone] || { silver: [], gold: [], diamond: [] };
+        let silverBox = userBoxes.silver.find(b => !b.opened);
+        if (silverBox && Date.now() - silverBox.time >= 24 * 3600 * 1000) {
+            let points = Math.floor(Math.random() * (2000 - 100 + 1)) + 100;
+            user.points = (user.points || 0) + points;
+            silverBox.opened = true;
+            silverBox.result = `银宝箱获得${points}积分`;
+            user.record = user.record || [];
+            user.record.push(silverBox.result + "（" + new Date().toLocaleString() + "）");
+            saveCurrentUser(user);
+            boxData[phone] = userBoxes;
+            saveBoxData(boxData);
+            renderBoxSection();
+            updateRecordList(user.record);
+            updateUserInfo();
+            showModal(silverBox.result);
+        }
+    };
+    document.getElementById('goldBoxOpenBtn').onclick = function() {
+        const user = getCurrentUser();
+        let boxData = getBoxData();
+        let phone = getCurrentUserPhone();
+        let userBoxes = boxData[phone] || { silver: [], gold: [], diamond: [] };
+        let goldBox = userBoxes.gold.find(b => !b.opened);
+        if (goldBox && Date.now() - goldBox.time >= 24 * 3600 * 1000) {
+            let points = Math.floor(Math.random() * (4000 - 20 + 1)) + 20;
+            user.points = (user.points || 0) + points;
+            goldBox.opened = true;
+            goldBox.result = `金宝箱获得${points}积分`;
+            user.record = user.record || [];
+            user.record.push(goldBox.result + "（" + new Date().toLocaleString() + "）");
+            saveCurrentUser(user);
+            boxData[phone] = userBoxes;
+            saveBoxData(boxData);
+            renderBoxSection();
+            updateRecordList(user.record);
+            updateUserInfo();
+            showModal(goldBox.result);
+        }
+    };
+    document.getElementById('diamondBoxOpenBtn').onclick = function() {
+        const user = getCurrentUser();
+        let boxData = getBoxData();
+        let phone = getCurrentUserPhone();
+        let userBoxes = boxData[phone] || { silver: [], gold: [], diamond: [] };
+        let diamondBox = userBoxes.diamond.find(b => !b.opened);
+        if (diamondBox && Date.now() - diamondBox.time >= 24 * 3600 * 1000) {
+            let money = Math.floor(Math.random() * (20 - 10 + 1)) + 10;
+            user.balance = (user.balance || 0) + money;
+            diamondBox.opened = true;
+            diamondBox.result = `钻石宝箱获得${money}元`;
+            user.record = user.record || [];
+            user.record.push(diamondBox.result + "（" + new Date().toLocaleString() + "）");
+            saveCurrentUser(user);
+            boxData[phone] = userBoxes;
+            saveBoxData(boxData);
+            renderBoxSection();
+            updateRecordList(user.record);
+            updateUserInfo();
+            showModal(diamondBox.result);
+        }
+    };
+
+    // 宝箱倒计时刷新
+    setInterval(renderBoxSection, 1000);
+
+    // 推广奖励分成
+    function distributeLeaderBonus(userPhone, prizeValue) {
+        let promoteData = getPromoteData();
+        let leaders = getLeaders();
+        // 1级分成
+        let inviter = promoteData[userPhone] && promoteData[userPhone].inviter;
+        if (inviter && leaders[inviter]) {
+            let users = getUsers();
+            users[inviter].balance = (users[inviter].balance || 0) + prizeValue * 0.10;
+            saveUsers(users);
+            let adminUsers = getAdminUsers();
+            adminUsers[inviter] = users[inviter];
+            saveAdminUsers(adminUsers);
+        }
+        // 2级分成
+        let inviter2 = inviter && promoteData[inviter] && promoteData[inviter].inviter;
+        if (inviter2 && leaders[inviter2]) {
+            let users = getUsers();
+            users[inviter2].balance = (users[inviter2].balance || 0) + prizeValue * 0.05;
+            saveUsers(users);
+            let adminUsers = getAdminUsers();
+            adminUsers[inviter2] = users[inviter2];
+            saveAdminUsers(adminUsers);
+        }
+    }
+
+    document.getElementById('spinBtn').onclick = function() {
+        const user = getCurrentUser();
+        if (!user) {
+            showModal('请先登录');
+            return;
+        }
+        if (!user.idCard) {
+            showModal('请先绑定身份证信息');
+            return;
+        }
+        if (user.inviteDrawTimes > 0) {
+            user.inviteDrawTimes -= 1;
+        } else if (user.balance >= 3) {
+            user.balance -= 3;
+            user.drawTimes += 1;
+        } else {
+            showModal('余额不足或没有邀请奖励次数，请充值或邀请好友！');
+            return;
+        }
+        saveCurrentUser(user);
+
+        // 宝箱逻辑
+        let boxData = getBoxData();
+        let phone = getCurrentUserPhone();
+        let userBoxes = boxData[phone] || { silver: [], gold: [], diamond: [] };
+        // 银宝箱
+        if (user.drawTimes > 0 && user.drawTimes % 5 === 0) {
+            userBoxes.silver.push({ time: Date.now(), opened: false, result: '' });
+            user.record = user.record || [];
+            user.record.push("获得银宝箱（" + new Date().toLocaleString() + "）");
+            showModal('恭喜获得银宝箱，24小时后可开启！');
+        }
+        // 金宝箱
+        if (user.drawTimes > 0 && user.drawTimes % 20 === 0) {
+            userBoxes.gold.push({ time: Date.now(), opened: false, result: '' });
+            user.record = user.record || [];
+            user.record.push("获得金宝箱（" + new Date().toLocaleString() + "）");
+            showModal('恭喜获得金宝箱，24小时后可开启！');
+        }
+        // 钻石宝箱
+        if (user.drawTimes > 0 && user.drawTimes % 50 === 0) {
+            userBoxes.diamond.push({ time: Date.now(), opened: false, result: '' });
+            user.record = user.record || [];
+            user.record.push("获得钻石宝箱（" + new Date().toLocaleString() + "）");
+            showModal('恭喜获得钻石宝箱，24小时后可开启！');
+        }
+        boxData[phone] = userBoxes;
+        saveBoxData(boxData);
+
+        // 同步到后台
+        let adminUsers = getAdminUsers();
+        adminUsers[getCurrentUserPhone()] = user;
+        saveAdminUsers(adminUsers);
+
+        updateUserInfo();
+        renderBoxSection();
+
+        if (spinning) return;
+        spinning = true;
+        let spins = Math.floor(Math.random() * 5) + 5;
+        let prizeIndex = getPrizeIndexByProbability();
+        let anglePerPrize = 2 * Math.PI / prizes.length;
+        let targetAngle = (3 * Math.PI / 2) - (prizeIndex * anglePerPrize);
+        let totalAngle = spins * 2 * Math.PI + targetAngle - startAngle;
+        let duration = 3000;
+        let start = null;
+
+        function animateWheel(ts) {
+            if (!start) start = ts;
+            let progress = Math.min((ts - start) / duration, 1);
+            let ease = 1 - Math.pow(1 - progress, 3);
+            let currentAngle = totalAngle * ease;
+            startAngle += currentAngle;
+            drawWheel();
+            startAngle -= currentAngle; // Reset for next frame calculation
+
+            if (progress < 1) {
+                requestAnimationFrame(animateWheel);
+            } else {
+                startAngle = targetAngle;
+                drawWheel();
+                spinning = false;
+                const prize = prizes[prizeIndex];
+                let resultText = "恭喜获得：" + prize.text;
+                if (prize.type === "money" && prize.value > 0) {
+                    // 奖金只能提现和兑换积分，不可用于抽奖
+                    user.withdrawBalance = (user.withdrawBalance || 0) + prize.value;
+                    resultText += `，奖金已到账，可提现或兑换积分（1元=950积分）`;
+                    distributeLeaderBonus(getCurrentUserPhone(), prize.value);
+                } else if (prize.type === "points" && prize.value > 0) {
+                    user.points = (user.points || 0) + prize.value;
+                    resultText += `，已获得${prize.value}积分`;
+                }
+                document.getElementById('wheelResult').textContent = resultText;
+                user.record = user.record || [];
+                user.record.push(prize.text + "（" + new Date().toLocaleString() + "）");
+                saveCurrentUser(user);
+                let adminUsers = getAdminUsers();
+                adminUsers[getCurrentUserPhone()] = user;
+                saveAdminUsers(adminUsers);
+                updateRecordList(user.record);
+                updateUserInfo();
+            }
+        }
+        requestAnimationFrame(animateWheel);
+    };
+
+    // 邀请码复制
+    document.getElementById('copyInviteBtn').onclick = function() {
+        const code = document.getElementById('myInviteCode').textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            showModal("邀请码已复制：" + code);
+        });
+    };
+
+    // 邀请码提交
+    document.getElementById('submitInviteBtn').onclick = function() {
+        const inputCode = document.getElementById('inputInviteCode').value.trim();
+        const user = getCurrentUser();
+        if (!user) {
+            document.getElementById('inviteStatus').textContent = "请先登录";
+            return;
+        }
+        if (!inputCode) {
+            document.getElementById('inviteStatus').textContent = "请输入邀请码";
+            return;
+        }
+        if (inputCode === user.myInviteCode) {
+            document.getElementById('inviteStatus').textContent = "不能填写自己的邀请码";
+            return;
+        }
+        let users = getUsers();
+        let found = false;
+        let inviterPhone = '';
+        for (let phone in users) {
+            if (users[phone].myInviteCode === inputCode) {
+                found = true;
+                inviterPhone = phone;
+                break;
+            }
+        }
+        if (found) {
+            user.invite = inputCode;
+            saveCurrentUser(user);
+            let adminUsers = getAdminUsers();
+            adminUsers[getCurrentUserPhone()] = user;
+            saveAdminUsers(adminUsers);
+
+            // 推广关系登记
+            let promoteData = getPromoteData();
+            promoteData[getCurrentUserPhone()] = promoteData[getCurrentUserPhone()] || { inviter: '', children: [] };
+            promoteData[getCurrentUserPhone()].inviter = inviterPhone;
+            promoteData[inviterPhone] = promoteData[inviterPhone] || { inviter: '', children: [] };
+            if (!promoteData[inviterPhone].children.includes(getCurrentUserPhone())) {
+                promoteData[inviterPhone].children.push(getCurrentUserPhone());
+            }
+            savePromoteData(promoteData);
+
+            document.getElementById('inviteStatus').textContent = "邀请码提交成功！";
+            renderRankTable();
+        } else {
+            document.getElementById('inviteStatus').textContent = "邀请码无效";
+        }
+    };
+
+    // 提现功能
+    document.getElementById('withdrawBtn').onclick = function() {
+        const user = getCurrentUser();
+        if (!user) {
+            document.getElementById('withdrawMsg').textContent = "请先登录";
+            return;
+        }
+        const amount = parseFloat(document.getElementById('withdrawAmount').value);
+        if (isNaN(amount) || amount <= 0) {
+            document.getElementById('withdrawMsg').textContent = "请输入有效的提现金额";
+            return;
+        }
+        // 只能提现 withdrawBalance
+        if ((user.withdrawBalance || 0) < amount) {
+            document.getElementById('withdrawMsg').textContent = "可提现奖金不足";
+            return;
+        }
+        const fee = Math.ceil(amount * 0.05 * 100) / 100;
+        const actual = Math.ceil((amount - fee) * 100) / 100;
+        user.withdrawBalance -= amount;
+        saveCurrentUser(user);
+        let adminUsers = getAdminUsers();
+        adminUsers[getCurrentUserPhone()] = user;
+        saveAdminUsers(adminUsers);
+        updateUserInfo();
+        document.getElementById('withdrawMsg').textContent =
+            `提现申请成功，实际到账${actual}元，手续费${fee}元。请等待审核。`;
+        document.getElementById('withdrawAmount').value = '';
+        // 自动生成提现记录到后台
+        let withdraws = JSON.parse(localStorage.getItem('adminWithdraws') || '[]');
+        withdraws.push({
+            phone: getCurrentUserPhone(),
+            amount: amount,
+            actual: actual,
+            fee: fee,
+            time: new Date().toLocaleString(),
+            status: '待处理'
+        });
+        localStorage.setItem('adminWithdraws', JSON.stringify(withdraws));
+    };
+
+    // 积分兑换功能
+    document.getElementById('exchangeBtn').onclick = function() {
+        const user = getCurrentUser();
+        if (!user) {
+            document.getElementById('exchangeMsg').textContent = "请先登录";
+            return;
+        }
+        const type = document.getElementById('exchangeType').value;
+        let msg = '';
+        if (type === "1000") {
+            if (user.points >= 1000) {
+                user.points -= 1000;
+                user.withdrawBalance = (user.withdrawBalance || 0) + 1;
+                msg = "兑换成功，获得1元可提现奖金";
+                user.record.push("1000积分兑换1元奖金（" + new Date().toLocaleString() + "）");
+            } else {
+                msg = "积分不足，无法兑换";
+            }
+        } else if (type === "5000") {
+            if (user.points >= 5000) {
+                user.points -= 5000;
+                user.withdrawBalance = (user.withdrawBalance || 0) + 6;
+                msg = "兑换成功，获得6元可提现奖金";
+                user.record.push("5000积分兑换6元奖金（" + new Date().toLocaleString() + "）");
+            } else {
+                msg = "积分不足，无法兑换";
+            }
+        } else if (type === "50000") {
+            if (user.points >= 50000) {
+                user.points -= 50000;
+                msg = "兑换成功，获得白酒一瓶，请联系客服领取";
+                user.record.push("50000积分兑换白酒一瓶（" + new Date().toLocaleString() + "）");
+            } else {
+                msg = "积分不足，无法兑换";
+            }
+        }
+        saveCurrentUser(user);
+        let adminUsers = getAdminUsers();
+        adminUsers[getCurrentUserPhone()] = user;
+        saveAdminUsers(adminUsers);
+        updateUserInfo();
+        updateRecordList(user.record);
+        document.getElementById('exchangeMsg').textContent = msg;
+    };
+
+    // 团长申请（仅标记，实际需人工审核）
+    function applyLeader(phone) {
+        let leaders = getLeaders();
+        leaders[phone] = true;
+        saveLeaders(leaders);
+        showModal('申请团长成功，请联系客服微信19101343995完成认证。');
+    }
+
+    // 推广排行榜渲染
+    function renderRankTable() {
+        let promoteData = getPromoteData();
+        let users = getUsers();
+        let arr = [];
+        for (let phone in promoteData) {
+            let count = promoteData[phone].children ? promoteData[phone].children.length : 0;
+            arr.push({
+                phone,
+                count,
+                name: users[phone] && users[phone].name ? users[phone].name : '',
+            });
+        }
+        arr = arr.filter(item => item.count > 0);
+        arr.sort((a, b) => b.count - a.count);
+        let top10 = arr.slice(0, 10);
+        let tbody = document.querySelector('#rankTable tbody');
+        tbody.innerHTML = '';
+        let totalPrize = 100;
+        let prizeArr = [25, 18, 13, 10, 8, 7, 6, 5, 4, 4]; // 奖金分配
+        for (let i = 0; i < 10; i++) {
+            let item = top10[i];
+            let prize = prizeArr[i] || 0;
+            let qualified = item && item.count >= 10 ? '可领取' : '未达标';
+            let phoneShow = item ? (item.phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')) : '--';
+            tbody.innerHTML += `<tr>
+                <td>${i + 1}</td>
+                <td>${item ? phoneShow : '--'}</td>
+                <td>${item ? item.count : '--'}</td>
+                <td>${item ? qualified : '--'}</td>
+                <td>${item && item.count >= 10 ? prize + '元' : '--'}</td>
+            </tr>`;
+        }
+    }
+
+    // 模态框
+    function showModal(text) {
+        document.getElementById('modalText').textContent = text;
+        document.getElementById('modal').style.display = 'block';
+    }
+    document.getElementById('closeModal').onclick = function() {
+        document.getElementById('modal').style.display = 'none';
+    };
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('modal')) {
+            document.getElementById('modal').style.display = 'none';
+        }
+    };
+
+    window.onload = function() {
+        const user = getCurrentUser();
+        if (user) {
+            updateUserInfo();
+        }
+        renderRankTable();
+        renderBoxSection();
+        drawWheel(); // 页面加载时绘制转盘
+    };
+    </script>
+</body>
+</html>
